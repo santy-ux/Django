@@ -146,3 +146,7 @@ MAILERS = {
 STATICFILES_DIRS = [
     BASE_DIR / 'proveSANSS' / 'public',
 ]
+
+STATICFILES_DIRS=['proveSANSS/public']
+
+MEDIA_ROOT="proveSANSS/public/img"

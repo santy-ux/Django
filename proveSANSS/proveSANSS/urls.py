@@ -24,7 +24,13 @@ from proveSANSS.views import (
     Proinsertar,
     Promostrar,
     Proeditar,
+    Proeliminarss,
     Proeliminar,
+    Produinsertar,
+    Produmostrar, 
+    Produeditar, 
+    Produeliminar, 
+    Produdetalle
 )
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -32,9 +38,14 @@ urlpatterns = [
     path('User/login', logint),
     path('User/registro', Registeruse),
     path('User/salir', logoutuser),
-    path('Proveedor/insertar', Proinsertar),
-    path('Proveedor/mostrar', Promostrar),
-    path('Proveedor/editar/<str:idpro>', Proeditar),
-    path('Proveedor/eliminar/<str:idpro>', Proeliminar),
-    path('Proveedor/eliminar', Proeliminar),
+    path('proveedor/insertar', Proinsertar),
+    path('proveedor/mostrar', Promostrar),
+    path('proveedor/editar/<str:idpro>', Proeditar),
+    path('proveedor/eliminar/<str:idpro>', Proeliminarss),
+    path('proveedor/eliminar', Proeliminar),
+    path('producto/insertar', Produinsertar),
+    path('producto/mostrar', Produmostrar),
+    path('producto/editar/<str:idpro>', Produeditar),
+    path('producto/eliminar', Produeliminar),
+    path('producto/api', Produdetalle),
 ]
