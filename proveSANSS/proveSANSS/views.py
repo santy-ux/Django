@@ -164,6 +164,9 @@ def Produinsertar(request):
             and request.POST.get('cantidad')
             and request.POST.get('prover')
             and request.POST.get('descri')
+            and request.POST.get('anio')
+            and request.POST.get('color')
+            and request.POST.get('tipo')
         ):
             foto = request.FILES['foto']
             image = FileSystemStorage()      # guarda en MEDIA_ROOT
@@ -176,6 +179,9 @@ def Produinsertar(request):
             producto.cantidad = request.POST.get('cantidad')
             producto.descripcion = request.POST.get('descri')
             producto.fecha = request.POST.get('fecha')
+            producto.anio = request.POST.get('anio')
+            producto.color = request.POST.get('color')
+            producto.tipo = request.POST.get('tipo')
             producto.proveedor = Proveedor.objects.get(id=request.POST.get('prover'))
             producto.save()
             return redirect('/producto/mostrar')

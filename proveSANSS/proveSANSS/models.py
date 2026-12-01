@@ -19,5 +19,9 @@ class Producto(models.Model):
     fecha = models.CharField(max_length=10)
     proveedor = models.ForeignKey(Proveedor, on_delete=models.CASCADE)
 
+    anio = models.IntegerField(default=2024)
+    color = models.CharField(max_length=20, default='Blanco')
+    tipo = models.CharField(max_length=20, default='Sedán')
+
     class Meta:
         db_table = 'producto'
