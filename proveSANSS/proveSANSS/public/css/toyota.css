@@ -1,3 +1,37 @@
 .navbar { background-color: #EB0A1E !important; }
 .navbar .nav-link,
 .navbar .navbar-brand { color: #fff !important; }
+
+body.cliente { background: #fff; }
+.seccion { padding: 64px 0; }
+.hero-slide { min-height: 70vh; display: flex; align-items: center; color: #fff;
+              background-size: cover; background-position: center; }
+.slide-1 { background-image: linear-gradient(120deg, #1c1c1c, #EB0A1E); }
+.slide-2 { background-image: linear-gradient(120deg, #EB0A1E, #7a0610); }
+.slide-3 { background-image: linear-gradient(120deg, #2b2b2b, #666); }
+.car-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.car-card { transition: transform .2s, box-shadow .2s; }
+.car-card:hover { transform: translateY(-6px); box-shadow: 0 10px 24px rgba(0,0,0,.18) !important; }
+.footer-toyota { background: #1c1c1c; color: #ddd; padding: 32px 0; }
+
+
+.panel-bienvenida { background: linear-gradient(120deg, #EB0A1E, #7a0610); color: #fff;
+                    border-radius: 12px; padding: 28px 32px; }
+.stat-card { background: #fff; border-radius: 12px; padding: 22px; display: flex;
+             align-items: center; gap: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.stat-card .icono { width: 56px; height: 56px; border-radius: 50%; background: #fde8ea;
+                    color: #EB0A1E; display: flex; align-items: center;
+                    justify-content: center; font-size: 24px; }
+.stat-card .numero { font-size: 28px; font-weight: 700; line-height: 1; }
+.caja-blanca { background: #fff; border-radius: 12px; padding: 20px;
+               box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+
+.galeria-principal { width: 100%; height: 420px; object-fit: cover; border-radius: 12px;
+                     box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+.galeria-tira { display: flex; gap: 12px; overflow-x: auto; padding: 8px 0; }
+.galeria-tira img { flex: 0 0 auto; width: 130px; height: 90px; object-fit: cover;
+                    border-radius: 8px; cursor: pointer; border: 3px solid transparent; }
+.galeria-tira img:hover, .galeria-tira img.activa { border-color: #EB0A1E; }
+
+.modal-foto { width: 100%; height: 480px; object-fit: contain; background: #111; }
+@media (max-width: 991px) { .modal-foto { height: 300px; } }

@@ -25,3 +25,10 @@ class Producto(models.Model):
 
     class Meta:
         db_table = 'producto'
+
+class FotoProducto(models.Model):
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='fotos')
+    foto = models.CharField(max_length=100)
+
+    class Meta:
+        db_table = 'foto_producto'

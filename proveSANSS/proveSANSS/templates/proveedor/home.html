@@ -1,6 +1,72 @@
 {% load static %}
 {% include 'inc/header.html' %}
-<h1>Hola bienvenidos al proyecto</h1>
-<h3>Usted se logueo como : {{ user.first_name }} {{ user.last_name }}</h3>
+
+<div class="container py-4">
+
+  <div class="panel-bienvenida mb-4">
+    <h2 class="fw-bold mb-1">Panel de administración</h2>
+    <p class="mb-0">Bienvenido, <strong>{{ user.username }}</strong></p>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="icono"><i class="fa fa-car"></i></div>
+        <div><div class="numero">{{ total_carros }}</div><small class="text-muted">Carros</small></div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="icono"><i class="fa fa-truck"></i></div>
+        <div><div class="numero">{{ total_proveedores }}</div><small class="text-muted">Proveedores</small></div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="icono"><i class="fa fa-users"></i></div>
+        <div><div class="numero">–</div><small class="text-muted">Clientes</small></div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="icono"><i class="fa fa-shopping-cart"></i></div>
+        <div><div class="numero">–</div><small class="text-muted">Ventas</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caja-blanca mb-4">
+    <h5 class="fw-bold mb-3">Accesos rápidos</h5>
+    <a href="/producto/insertar" class="btn btn-danger me-2 mb-2"><i class="fa fa-plus"></i> Nuevo carro</a>
+    <a href="/producto/mostrar" class="btn btn-outline-danger me-2 mb-2"><i class="fa fa-list"></i> Ver carros</a>
+    <a href="/proveedor/insertar" class="btn btn-dark me-2 mb-2"><i class="fa fa-plus"></i> Nuevo proveedor</a>
+    <a href="/proveedor/mostrar" class="btn btn-outline-dark mb-2"><i class="fa fa-list"></i> Ver proveedores</a>
+  </div>
+
+  <div class="caja-blanca">
+    <h5 class="fw-bold mb-3">Últimos carros registrados</h5>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Foto</th><th>Nombre</th><th>Año</th><th>Tipo</th><th>Precio</th></tr>
+        </thead>
+        <tbody>
+          {% for c in ultimos %}
+          <tr>
+            <td><img src="{% static 'img/' %}{{ c.foto }}" width="60" height="45" style="object-fit:cover;border-radius:6px"></td>
+            <td>{{ c.nombre }}</td>
+            <td>{{ c.anio }}</td>
+            <td>{{ c.tipo }}</td>
+            <td>$ {{ c.precio|floatformat:"0g" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted">Aún no hay carros registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
 
 {% include 'inc/footer.html' %}

@@ -11,7 +11,7 @@
             {% for t in mostrar %}
             <div class="col">
                 <div class="card" style="width: 18rem;">
-                    <img src="{% static 'Img/' %}{{t.foto}}" class="card-img-top" alt="...">
+                    <img src="{% static 'img/' %}{{t.foto}}" class="card-img-top" alt="...">
                     <div class="card-body">
                         <h3>{{t.nombre}}</h3>
                         <p class="card-text">{{t.descripcion}}</p>
@@ -19,6 +19,7 @@
                         <p class="card-text">{{t.cantidad}}</p>
                         <p class="card-text">{{t.fecha}}</p>
                         <div class="d-flex justify-content-center">
+                            <a href="/producto/fotos/{{t.id}}"><i class="fa fa-camera fa-4x text-secondary me-4"></i></a>
                             <!--eliminar-->
                             <a href="/producto/editar/{{ t.id }}"><i class="fa fa-pencil fa-4x text-info me-4"></i></a>
                             <!--detalle api modal-->
