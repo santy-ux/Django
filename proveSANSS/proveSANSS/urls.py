@@ -30,11 +30,16 @@ from proveSANSS.views import (
     Produmostrar, 
     Produeditar, 
     Produeliminar, 
-    Produdetalle
+    Produdetalle,
+    inicio,
+    Produfotos,
+    Fotoeliminar,
+    carro_detalle
 )
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', home),
+    path('', inicio),
+    path('panel', home),
     path('User/login', logint),
     path('User/registro', Registeruse),
     path('User/salir', logoutuser),
@@ -48,4 +53,8 @@ urlpatterns = [
     path('producto/editar/<str:idpro>', Produeditar),
     path('producto/eliminar', Produeliminar),
     path('producto/api', Produdetalle),
+    path('clientes/inicio', inicio),
+    path('producto/fotos/<str:idpro>', Produfotos),
+    path('foto/eliminar', Fotoeliminar),
+    path('carro/<str:idpro>', carro_detalle),
 ]

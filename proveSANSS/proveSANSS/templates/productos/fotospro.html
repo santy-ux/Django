@@ -1,0 +1,35 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<div class="container py-4">
+  <a href="/producto/mostrar" class="btn btn-outline-dark btn-sm mb-3">← Volver a carros</a>
+  <h3 class="fw-bold">Fotos de {{ producto.nombre }}</h3>
+
+  <div class="caja-blanca mb-4">
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label class="form-label">Agregar fotos (puedes elegir varias):</label>
+      <input type="file" name="fotos" class="form-control mb-3" accept="image/*" multiple required>
+      <button type="submit" class="btn btn-danger"><i class="fa fa-plus"></i> Subir fotos</button>
+    </form>
+  </div>
+
+  <div class="row g-3">
+    {% for f in fotos %}
+    <div class="col-6 col-md-3">
+      <div class="caja-blanca p-2 text-center">
+        <img src="{% static 'img/' %}{{ f.foto }}" class="img-fluid rounded mb-2" style="height:140px;width:100%;object-fit:cover">
+        <form action="/foto/eliminar" method="POST" onsubmit="return confirm('¿Eliminar esta foto?');">
+          {% csrf_token %}
+          <input type="hidden" name="idfoto" value="{{ f.id }}">
+          <button class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i> Eliminar</button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">Este carro todavía no tiene fotos adicionales.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% include 'inc/footer.html' %}

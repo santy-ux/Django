@@ -150,3 +150,5 @@ STATICFILES_DIRS = [
 STATICFILES_DIRS=['proveSANSS/public']
 
 MEDIA_ROOT="proveSANSS/public/img"
+
+LOGIN_URL = '/User/login'

@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ carro.nombre }} | Toyota Medellín</title>
+  <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+  <!-- Copia aquí el <link> de íconos que tienes en header.html -->
+  <link rel="stylesheet" href="{% static 'css/toyota.css' %}">
+</head>
+<body class="cliente">
+
+<nav class="navbar navbar-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">TOYOTA MEDELLÍN</a>
+    <a class="btn btn-light btn-sm" href="/#productos">← Volver al catálogo</a>
+  </div>
+</nav>
+
+<div class="container py-5">
+  <div class="row g-5">
+
+    <div class="col-lg-7">
+      <img id="principal" src="{% static 'img/' %}{{ carro.foto }}" class="galeria-principal" alt="{{ carro.nombre }}">
+      <div class="galeria-tira mt-3">
+        <img src="{% static 'img/' %}{{ carro.foto }}" class="activa" onclick="ver(this)" alt="Foto principal">
+        {% for f in fotos %}
+        <img src="{% static 'img/' %}{{ f.foto }}" onclick="ver(this)" alt="Foto {{ forloop.counter }}">
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <h1 class="fw-bold">{{ carro.nombre }}</h1>
+      <p class="fs-2 fw-bold text-danger">$ {{ carro.precio|floatformat:"0g" }}</p>
+      <table class="table">
+        <tr><th>Año</th><td>{{ carro.anio }}</td></tr>
+        <tr><th>Tipo</th><td>{{ carro.tipo }}</td></tr>
+        <tr><th>Color</th><td>{{ carro.color }}</td></tr>
+        <tr><th>Disponibles</th><td>{{ carro.cantidad|floatformat:"0" }}</td></tr>
+        <tr><th>Proveedor</th><td>{{ carro.proveedor.nombre }}</td></tr>
+      </table>
+      <p>{{ carro.descripcion }}</p>
+      <a href="/#contacto" class="btn btn-danger btn-lg">Cotizar este carro</a>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer-toyota text-center">
+  <small>© 2026 · Toyota Medellín · Proyecto SENA</small>
+</footer>
+
+<script>
+function ver(img) {
+  document.getElementById('principal').src = img.src;
+  document.querySelectorAll('.galeria-tira img').forEach(i => i.classList.remove('activa'));
+  img.classList.add('activa');
+}
+</script>
+</body>
+</html>
