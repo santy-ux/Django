@@ -1,177 +1,205 @@
 {% load static %}
 {% include 'inc/header.html' %}
 
-<div class="container">
-    <h1>Catalogo de carros</h1>
-    <a href="/producto/insertar">
-        <button type="submit" class="btn btn-success">registrar</button></a>
-    <br><br>
-    <div class="card-group">
-        <div class="row row-cols-md-1 row-cols-md-2 row-cols-md-3 g-4">
-            {% for t in mostrar %}
-            <div class="col">
-                <div class="card" style="width: 18rem;">
-                    <img src="{% static 'img/' %}{{t.foto}}" class="card-img-top" alt="...">
-                    <div class="card-body">
-                        <h3>{{t.nombre}}</h3>
-                        <p class="card-text">{{t.descripcion}}</p>
-                        <p class="card-text">{{t.precio}}</p>
-                        <p class="card-text">{{t.cantidad}}</p>
-                        <p class="card-text">{{t.fecha}}</p>
-                        <div class="d-flex justify-content-center">
-                            <a href="/producto/fotos/{{t.id}}"><i class="fa fa-camera fa-4x text-secondary me-4"></i></a>
-                            <!--eliminar-->
-                            <a href="/producto/editar/{{ t.id }}"><i class="fa fa-pencil fa-4x text-info me-4"></i></a>
-                            <!--detalle api modal-->
-                            <a href="#" onclick="Consuapi('{{t.id}}')"><i
-                                    class="fa fa-info-circle fa-4x text-success me-4"></i></a>
-                            <!--borrar-->
-                            <a href="#" onclick="borrar('{{t.id}}')"><i
-                                    class="fa fa-trash fa-4x text-danger me-4"></i></a>
-                            <form action="/producto/eliminar" method="POST" id="formu{{t.id}}">
-                                {% csrf_token %}
-                                <input type="hidden" name="idprover" id="idprover" value="{{t.id}}">
-                                <input type="hidden" name="foto" id="idprover" value="{{t.foto}}">
-                            </form>
-                        </div>
-                    </div>
-                    <!-- <a href="/Producto/editar/{{ t.id }}"
-<button type="submit" class="btn btn-success">Editar</button></a>
-<button type="submit" class="btn btn-danger" onclick="borrar('{{t.0}}')">Eliminar</button>
-<button class="btn btn-danger" onclick="borrar('{{t.id}}')">Eliminar</button>-->
-                </div>
-            </div>
-            {% endfor %}
+<div class="container py-4">
+
+    <!-- Encabezado: título, buscador y botón -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Catálogo de carros</h2>
+            <small class="text-muted">
+                {{ mostrar|length }} carro{{ mostrar|length|pluralize }}
+                registrado{{ mostrar|length|pluralize }}
+            </small>
+        </div>
+        <div class="d-flex gap-2">
+            <input type="search" id="buscar" class="form-control" placeholder="Buscar carro..."
+                style="min-width:220px">
+            <a href="/producto/insertar" class="btn btn-danger text-nowrap">
+                <i class="fa fa-plus"></i> Nuevo carro
+            </a>
         </div>
     </div>
-    <br>
-    <!-- Button trigger modal
-<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
-Launch demo modal
-</button> -->
-    <!-- Modal -->
-    <div class="modal fade modal-lg" id="modaproducto" tabindex="-1" aria-labelledby="exampleModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="titleproducto"></h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="text-center display-6">
-                        <img src="" width="100%" height="100%" id="imgproducto">
-                        <div id="descri"></div>
-                        <p id="cantidad"></p>
-                        <p id="precio"></p>
-                        <p id="fecha"></p>
-                        <p id="nombreprove"></p>
+
+    <!-- Tarjetas: 1 columna en celular, 2 en tablet, 3 y 4 en pantallas grandes -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        {% for t in mostrar %}
+        <div class="col item-carro">
+            <div class="card car-card-admin h-100 shadow-sm">
+
+                <img src="{% static 'img/' %}{{ t.foto }}" class="card-img-top foto-admin" alt="{{ t.nombre }}">
+
+                <div class="card-body">
+                    <h5 class="card-title fw-bold mb-1">{{ t.nombre }}</h5>
+                    <p class="text-muted small mb-2">{{ t.descripcion|truncatechars:60 }}</p>
+
+                    <div class="mb-3">
+                        <span class="badge bg-dark">{{ t.anio }}</span>
+                        <span class="badge bg-secondary">{{ t.tipo }}</span>
+                        <span class="badge bg-light text-dark border">{{ t.color }}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fs-5 fw-bold text-danger">$ {{ t.precio|floatformat:"0g" }}</span>
+                        {% if t.cantidad > 3 %}
+                        <span class="badge bg-success">{{ t.cantidad|floatformat:"0" }} disp.</span>
+                        {% elif t.cantidad > 0 %}
+                        <span class="badge bg-warning text-dark">{{ t.cantidad|floatformat:"0" }} disp.</span>
+                        {% else %}
+                        <span class="badge bg-danger">Agotado</span>
+                        {% endif %}
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" onclick="Imprimirpdf()">imprimir pdf</button>
+
+                <!-- Botones de acción pequeños -->
+                <div class="card-footer bg-white d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-success btn-icono" title="Ver detalle"
+                        onclick="Consuapi('{{ t.id }}')"><i class="fa fa-info"></i></button>
+
+                    <a href="/producto/fotos/{{ t.id }}" class="btn btn-sm btn-outline-secondary btn-icono"
+                        title="Galería de fotos"><i class="fa fa-camera"></i></a>
+
+                    <a href="/producto/editar/{{ t.id }}" class="btn btn-sm btn-outline-primary btn-icono"
+                        title="Editar"><i class="fa fa-pencil"></i></a>
+
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-icono" title="Eliminar"
+                        onclick="borrar('{{ t.id }}')"><i class="fa fa-trash"></i></button>
+
+                    <!-- Formulario oculto que envía el borrado -->
+                    <form action="/producto/eliminar" method="POST" id="formu{{ t.id }}" class="d-none">
+                        {% csrf_token %}
+                        <input type="hidden" name="idprover" value="{{ t.id }}">
+                        <input type="hidden" name="foto" value="{{ t.foto }}">
+                    </form>
                 </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <p class="text-center text-muted py-5">Aún no hay carros registrados.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- Panel emergente de detalle (se llena con los datos que devuelve /producto/api) -->
+<div class="modal fade" id="modaproducto" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="titleproducto"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <img src="" id="imgproducto" class="img-fluid rounded" alt="Foto del carro">
+                    </div>
+                    <div class="col-md-6">
+                        <p class="fs-3 fw-bold text-danger mb-2">$ <span id="precio"></span></p>
+                        <table class="table table-sm mb-3">
+                            <tr><th>Año</th><td id="anio"></td></tr>
+                            <tr><th>Tipo</th><td id="tipo"></td></tr>
+                            <tr><th>Color</th><td id="color"></td></tr>
+                            <tr><th>Disponibles</th><td id="cantidad"></td></tr>
+                            <tr><th>Proveedor</th><td id="nombreprove"></td></tr>
+                            <tr><th>Fecha</th><td id="fecha"></td></tr>
+                        </table>
+                        <p id="descri" class="mb-0"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-dark" onclick="Imprimirpdf()">
+                    <i class="fa fa-file-pdf-o"></i> Imprimir PDF
+                </button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
-    <br><br>
-
-    <!-- <form action="/Producto/api" method="POST">
-{% csrf_token %}
-<input type="number" name="idpro" id="idpro" >
-</form>
-<button type="button" onclick="Consuapi()" class="btn btn-primary">probar api</button>
--->
-    <script src="{% static 'Js/jspdf.umd.min.js' %}"></script>
-    <script>
-        function borrar(id) {
-            Swal.fire({
-                title: "Esta seguro que queire borrar?",
-                showDenyButton: true,
-                showCancelButton: true,
-                confirmButtonText: "Save",
-                denyButtonText: `Don't save`
-            }).then((result) => {
-                /* Read more about isConfirmed, isDenied below */
-                if (result.isConfirmed) {
-                    document.getElementById('formu' + id).submit();
-                    Swal.fire("Saved!", "", "success");
-                } else if (result.isDenied) {
-                    Swal.fire("Changes are not saved", "", "info");
-                }
-            });
-        }
-        function Consuapi(idpro) {
-            const tokenpro = document.querySelector('[name=csrfmiddlewaretoken]').value;
-            let idpros = idpro
-            //let idpros=document.getElementById('idpro').value pruebas
-            //donde quiero que vaya y traerme información
-            //console.log(tokenproducto) pruebas
-            //console.log(idpro) pruebas
-            fetch('/producto/api', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': tokenpro//viene has del token
-                },
-                body: JSON.stringify({
-                    idpro: idpros//consulta el id
-                })
-            })
-                .then(Response => Response.json())
-                .then(data => {
-                    //console.log("Llego la informacion")
-                    if (data.length !== 0) {
-                        console.log(data)
-                        document.getElementById('titleproducto').innerHTML = data[0].fields.nombre
-                        document.getElementById('imgproducto').src = "{% static 'Img/productoss/' %}"
-                            + data[0].fields.foto;
-                        document.getElementById('titleproducto').innerHTML = data[0].fields.nombre
-                        document.getElementById('descri').innerHTML = "<b>Descripcion: </b>" + data[0].fields.descripcion
-                        document.getElementById('cantidad').innerHTML = "<b>Cantidad: </b>" + data[0].fields.cantidad
-                        document.getElementById('precio').innerHTML = "<b>Precio: </b>" + data[0].fields.precio
-                        document.getElementById('fecha').innerHTML = "<b>Fecha: </b>" + data[0].fields.fecha
-                        document.getElementById('nombreprove').innerHTML = "<b>Proveedor: </b>" + data[0].fields.nombreprover
-                        $('#modaproducto').modal('show');
-                    }
-                    else {
-                        //console.log("Llego la informacion")
-                        //console.log(data.lenght)
-                        Swal.fire({
-                            icon: "error",
-                            title: "Oops...",
-                            text: "Something went wrong!",
-                            footer: '<a href="#">Why do I have this issue?</a>'
-                        });
-                    }
-                })
-                .catch((error) => {
-                    console.log("hubo error")
-                    console.log(error)
-                });
-        }
-        function borrar(id) {
-            if (confirm('¿Seguro que quieres eliminar este producto?')) {
-                document.getElementById('formu' + id).submit();
-            }
-        }
-        function Imprimirpdf() {
-            //import { jsPDF } from "jspdf" ;
-            console.log("pruebas");
-            //let nompro=document.getElementById('titleproducto').innerText;
-            let nompro = document.getElementById('titleproducto').innerHTML;
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF('p', 'mm', 'a3');
-            //let img= new Image()
-            //imag.src=document.getElementById('{% static "Img/productoss/" %}').src;
-            //doc.addImage(image, 'PNG')
-            doc.text("Hello world!", 10, 10);
-            doc.text("Nombre producto: " + nompro, 10, 20);
-            doc.save("detalleproducto.pdf")
-        }
-    </script>
 </div>
 
-</div>
 {% include 'inc/footer.html' %}
+
+<script src="{% static 'js/jspdf.umd.min.js' %}"></script>
+<script>
+    var RUTA_IMG = "{% static 'img/' %}";
+
+    // Buscador: oculta las tarjetas que no coinciden con lo escrito
+    document.getElementById('buscar').addEventListener('input', function () {
+        var q = this.value.toLowerCase();
+        document.querySelectorAll('.item-carro').forEach(function (c) {
+            c.style.display = c.innerText.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+
+    // Eliminar: pide confirmación y envía el formulario oculto de ese carro
+    function borrar(id) {
+        if (confirm('¿Seguro que quieres eliminar este carro?')) {
+            document.getElementById('formu' + id).submit();
+        }
+    }
+
+    // Detalle: pide los datos del carro a /producto/api y abre el panel emergente
+    function Consuapi(idpro) {
+        var token = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        fetch('/producto/api', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': token
+            },
+            body: JSON.stringify({ idpro: idpro })
+        })
+            .then(function (respuesta) { return respuesta.json(); })
+            .then(function (data) {
+                if (data.length === 0) {
+                    alert('No se encontró la información de este carro.');
+                    return;
+                }
+                var f = data[0].fields;
+                document.getElementById('titleproducto').textContent = f.nombre;
+                document.getElementById('imgproducto').src = RUTA_IMG + f.foto;
+                document.getElementById('descri').textContent = f.descripcion;
+                document.getElementById('cantidad').textContent = Math.round(f.cantidad);
+                document.getElementById('precio').textContent = Number(f.precio).toLocaleString('es-CO');
+                document.getElementById('anio').textContent = f.anio;
+                document.getElementById('tipo').textContent = f.tipo;
+                document.getElementById('color').textContent = f.color;
+                document.getElementById('fecha').textContent = f.fecha;
+                document.getElementById('nombreprove').textContent = f.nombreprover;
+                new bootstrap.Modal(document.getElementById('modaproducto')).show();
+            })
+            .catch(function (error) {
+                console.log('Hubo un error', error);
+                alert('No se pudo consultar la información. Intenta de nuevo.');
+            });
+    }
+
+    // Imprimir PDF con los datos del carro que se está viendo
+    function Imprimirpdf() {
+        if (!window.jspdf) {
+            alert('La librería de PDF no está disponible.');
+            return;
+        }
+        var doc = new window.jspdf.jsPDF('p', 'mm', 'a4');
+        var g = function (id) { return document.getElementById(id).textContent; };
+        doc.setFontSize(18);
+        doc.text(g('titleproducto'), 14, 20);
+        doc.setFontSize(12);
+        var lineas = [
+            'Precio: $ ' + g('precio'),
+            'Año: ' + g('anio'),
+            'Tipo: ' + g('tipo'),
+            'Color: ' + g('color'),
+            'Disponibles: ' + g('cantidad'),
+            'Proveedor: ' + g('nombreprove'),
+            'Fecha: ' + g('fecha'),
+            'Descripción: ' + g('descri')
+        ];
+        lineas.forEach(function (l, i) { doc.text(l, 14, 34 + i * 9); });
+        doc.save('detalle-' + g('titleproducto') + '.pdf');
+    }
+</script>

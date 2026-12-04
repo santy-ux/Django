@@ -48,6 +48,24 @@
                     </div>
                 </div>
             </div>
+            <div class="form-floating mb-3">
+                <input type="number" class="form-control" name="anio" min="1990" max="2030" required
+                    value="{{ produc.anio }}">
+                <label>Año:</label>
+            </div>
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" name="color" maxlength="20" required value="{{ produc.color }}">
+                <label>Color:</label>
+            </div>
+            <div class="form-floating mb-3">
+                <select class="form-select" name="tipo" required>
+                    <option value="Sedán">Sedán</option>
+                    <option value="SUV">SUV</option>
+                    <option value="Pickup">Pickup</option>
+                    <option value="Hatchback">Hatchback</option>
+                </select>
+                <label>Tipo:</label>
+            </div>
             <br>
             <div class="col-12">
                 <div class="form-floating">

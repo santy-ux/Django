@@ -1,0 +1,51 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<div class="container py-4" style="max-width: 760px;">
+
+    <a href="/servicio/mostrar" class="btn btn-outline-dark btn-sm mb-3">← Volver a servicios</a>
+    <h2 class="fw-bold mb-3">Editar servicio</h2>
+
+    {% if messages %}
+    {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="caja-blanca">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Nombre del servicio</label>
+                <input type="text" name="nombre" class="form-control" maxlength="60" required
+                    value="{{ servicio.nombre }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Descripción</label>
+                <textarea name="descripcion" class="form-control" rows="3" maxlength="250"
+                    required>{{ servicio.descripcion }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Precio desde (opcional)</label>
+                <input type="number" name="precio" class="form-control" min="0" step="1"
+                    value="{{ servicio.precio|floatformat:'0' }}">
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label d-block">Imagen actual</label>
+                <img src="{% static 'img/' %}{{ servicio.foto }}" width="140" height="100"
+                    style="object-fit:cover;border-radius:8px" class="mb-2" alt="{{ servicio.nombre }}">
+                <input type="file" name="foto" class="form-control" accept="image/*">
+                <div class="form-text">Déjalo vacío si no quieres cambiar la imagen.</div>
+            </div>
+
+            <button type="submit" class="btn btn-danger"><i class="fa fa-save"></i> Guardar cambios</button>
+        </form>
+    </div>
+
+</div>
+
+{% include 'inc/footer.html' %}

@@ -32,3 +32,12 @@ class FotoProducto(models.Model):
 
     class Meta:
         db_table = 'foto_producto'
+
+class Servicio(models.Model):
+    nombre = models.CharField(max_length=60)
+    descripcion = models.CharField(max_length=250)
+    precio = models.FloatField(default=0)
+    foto = models.CharField(max_length=100)
+
+    class Meta:
+        db_table = 'servicio'
