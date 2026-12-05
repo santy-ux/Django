@@ -1,0 +1,51 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<div class="container py-4" style="max-width: 760px;">
+
+    <a href="/cliente/mostrar" class="btn btn-outline-dark btn-sm mb-3">← Volver a clientes</a>
+    <h2 class="fw-bold mb-3">{% if obj %}Editar cliente{% else %}Nuevo cliente{% endif %}</h2>
+
+    {% if messages %}
+    {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show">
+        {{ m }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="caja-blanca">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Nombre completo</label>
+                <input type="text" name="nombre" class="form-control" minlength="3" maxlength="80" required value="{{ d.nombre }}">
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Documento</label>
+                    <input type="text" name="documento" class="form-control" pattern="[0-9]{5,15}" title="Solo números, entre 5 y 15 dígitos" required value="{{ d.documento }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Teléfono</label>
+                    <input type="tel" name="telefono" class="form-control" pattern="[0-9]{7,15}" title="Solo números, entre 7 y 15 dígitos" required value="{{ d.telefono }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Correo (opcional)</label>
+                <input type="email" name="email" class="form-control" maxlength="80" value="{{ d.email }}">
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Dirección (opcional)</label>
+                <input type="text" name="direccion" class="form-control" maxlength="100" value="{{ d.direccion }}">
+            </div>
+
+            <button type="submit" class="btn btn-danger"><i class="fa fa-save"></i> Guardar cliente</button>
+        </form>
+    </div>
+
+</div>
+
+{% include 'inc/footer.html' %}
