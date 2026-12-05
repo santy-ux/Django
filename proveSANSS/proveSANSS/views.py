@@ -6,8 +6,8 @@ import json
 from django.core.files.storage import FileSystemStorage
 from django.http import JsonResponse
 from django.db import connection
-
-from proveSANSS.models import Producto, Proveedor,FotoProducto
+from django.contrib import messages
+from proveSANSS.models import Producto, Proveedor,FotoProducto, Servicio
 from functools import wraps
 
 def solo_admin(vista):
@@ -251,6 +251,9 @@ def Produeditar(request, idpro):
         producto.descripcion = request.POST.get('descri')
         producto.fecha = request.POST.get('fecha')
         producto.proveedor = Proveedor.objects.get(id=request.POST.get('prover'))
+        producto.anio = request.POST.get('anio')
+        producto.color = request.POST.get('color')
+        producto.tipo = request.POST.get('tipo')
         producto.save()
         return redirect('/producto/mostrar')
 
@@ -291,8 +294,9 @@ def Produdetalle(request):
     return JsonResponse([], safe=False)
 
 def inicio(request):
-    destacados = Producto.objects.order_by('-id')[:6]
-    return render(request, 'clientes/inicio.html', {'destacados': destacados})
+    destacados = Producto.objects.prefetch_related('fotos').order_by('-id')[:6]
+    servicios = Servicio.objects.all()
+    return render(request, 'clientes/inicio.html', {'destacados': destacados,'servicios': servicios})
 
 @solo_admin
 def Produfotos(request, idpro):
@@ -324,3 +328,83 @@ def carro_detalle(request, idpro):
     carro = get_object_or_404(Producto, id=idpro)
     return render(request, 'clientes/detalle.html',
                   {'carro': carro, 'fotos': carro.fotos.all()})
+
+# ---------- Servicios ----------
+def _numero(valor):
+    try:
+        return max(float(valor), 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+@solo_admin
+def Servmostrar(request):
+    servicios = Servicio.objects.order_by('-id')
+    return render(request, 'servicios/mostrarserv.html', {'servicios': servicios})
+
+
+@solo_admin
+def Servinsertar(request):
+    if request.method == 'POST':
+        nombre = request.POST.get('nombre', '').strip()
+        descripcion = request.POST.get('descripcion', '').strip()
+        precio = _numero(request.POST.get('precio'))
+        foto = request.FILES.get('foto')
+
+        if not nombre or not descripcion or not foto:
+            messages.error(request, 'Nombre, descripción e imagen son obligatorios')
+        elif not foto.content_type.startswith('image/'):
+            messages.error(request, 'El archivo debe ser una imagen')
+        else:
+            nombre_foto = FileSystemStorage().save(foto.name, foto)
+            Servicio.objects.create(
+                nombre=nombre,
+                descripcion=descripcion,
+                precio=precio,
+                foto=nombre_foto,
+            )
+            messages.success(request, 'Servicio guardado correctamente')
+            return redirect('/servicio/mostrar')
+    return render(request, 'servicios/insertarserv.html')
+
+
+@solo_admin
+def Serveditar(request, idserv):
+    servicio = get_object_or_404(Servicio, id=idserv)
+    if request.method == 'POST':
+        nombre = request.POST.get('nombre', '').strip()
+        descripcion = request.POST.get('descripcion', '').strip()
+        precio = _numero(request.POST.get('precio'))
+        foto = request.FILES.get('foto')
+
+        if not nombre or not descripcion:
+            messages.error(request, 'El nombre y la descripción son obligatorios')
+        elif foto and not foto.content_type.startswith('image/'):
+            messages.error(request, 'El archivo debe ser una imagen')
+        else:
+            if foto:
+                fs = FileSystemStorage()
+                if servicio.foto:
+                    fs.delete(servicio.foto)
+                servicio.foto = fs.save(foto.name, foto)
+            servicio.nombre = nombre
+            servicio.descripcion = descripcion
+            servicio.precio = precio
+            servicio.save()
+            messages.success(request, 'Servicio actualizado correctamente')
+            return redirect('/servicio/mostrar')
+    return render(request, 'servicios/editarserv.html', {'servicio': servicio})
+
+
+@solo_admin
+def Serveliminar(request):
+    if request.method == 'POST':
+        servicio = Servicio.objects.filter(id=request.POST.get('idserv')).first()
+        if servicio:
+            if servicio.foto:
+                FileSystemStorage().delete(servicio.foto)
+            servicio.delete()
+            messages.success(request, 'Servicio eliminado')
+        else:
+            messages.error(request, 'No se encontró el servicio')
+    return redirect('/servicio/mostrar')

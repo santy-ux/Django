@@ -35,3 +35,14 @@ body.cliente { background: #fff; }
 
 .modal-foto { width: 100%; height: 480px; object-fit: contain; background: #111; }
 @media (max-width: 991px) { .modal-foto { height: 300px; } }
+
+
+.servicio-card img { height: 200px; object-fit: cover; }
+.servicio-card { transition: transform .2s, box-shadow .2s; }
+.servicio-card:hover { transform: translateY(-6px); box-shadow: 0 10px 24px rgba(0,0,0,.18) !important; }
+
+.foto-admin { height: 200px; object-fit: cover; }
+.car-card-admin { transition: transform .2s, box-shadow .2s; }
+.car-card-admin:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,.15) !important; }
+.btn-icono { width: 34px; height: 34px; padding: 0; display: inline-flex;
+             align-items: center; justify-content: center; }

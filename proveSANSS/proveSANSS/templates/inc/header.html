@@ -7,7 +7,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
-  
+
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/bootstrap-icons.css' %}">
@@ -18,7 +18,10 @@
 <body>
   <nav class="navbar navbar-expand-lg bg-body-tertiary">
     <div class="container-fluid">
-      <a class="navbar-brand" href="/">Toyota Medellin</a>
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+        <img src="{% static 'img/logo.svg' %}" height="40" alt="Logo Toyota Medellín">
+        TOYOTA MEDELLÍN
+      </a>
 
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll"
         aria-controls="navbarScroll" aria-expanded="false" aria- label="Toggle navigation">
@@ -45,6 +48,7 @@
               <li><a class="dropdown-item" href="/producto/mostrar">Mostrar producto</a></li>
             </ul>
           </li>
+          <li class="nav-item"><a class="nav-link" href="/servicio/mostrar">Servicios</a></li>
           <li class="nav-item"><a class="nav-link" href="/">Ver sitio</a></li>
           <li class="nav-item">
             <a class="nav-link" href="/User/login">Login</a>
