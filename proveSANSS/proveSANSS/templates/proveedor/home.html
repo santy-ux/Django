@@ -7,7 +7,11 @@
     <h2 class="fw-bold mb-1">Panel de administración</h2>
     <p class="mb-0">Bienvenido, <strong>{{ user.username }}</strong></p>
   </div>
-
+   {% if nuevas > 0 %}
+<a href="/solicitud/mostrar" class="alert alert-danger d-block fw-bold">
+    <i class="fa fa-bell"></i> Tienes {{ nuevas }} solicitud{{ nuevas|pluralize:"es" }} nueva{{ nuevas|pluralize }}
+</a>
+{% endif %}
   <div class="row g-4 mb-4">
     <div class="col-md-6 col-lg-3">
       <div class="stat-card">

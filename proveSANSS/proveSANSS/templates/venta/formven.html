@@ -1,0 +1,117 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<div class="container py-4" style="max-width: 760px;">
+
+    <a href="/venta/mostrar" class="btn btn-outline-dark btn-sm mb-3">← Volver a ventas</a>
+    <h2 class="fw-bold mb-3">{% if obj %}Editar venta{% else %}Nueva venta{% endif %}</h2>
+
+    {% if messages %}
+    {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show">
+        {{ m }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="caja-blanca">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Cliente</label>
+                <select name="cliente" id="cliente" class="form-select" required>
+                    <option value="">Selecciona un cliente...</option>
+                    {% for c in clientes %}
+                    <option value="{{ c.id }}">{{ c.nombre }} - {{ c.documento }}</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">¿No está? <a href="/cliente/insertar">Crear cliente</a></div>
+            </div>
+
+            {% if obj %}
+            <div class="mb-3">
+                <label class="form-label">Detalle de la venta</label>
+                {% if obj.producto %}
+                <input type="text" class="form-control mb-2" value="Carro: {{ obj.producto.nombre }} (x{{ obj.cantidad }})" disabled>
+                {% endif %}
+                {% if obj.servicio %}
+                <input type="text" class="form-control mb-2" value="Servicio: {{ obj.servicio.nombre }}" disabled>
+                {% endif %}
+                <div class="form-text">Solo se puede cambiar el cliente. Si te equivocaste en el resto, elimina la venta y créala de nuevo.</div>
+            </div>
+            {% else %}
+
+            <div class="mb-3">
+                <label class="form-label">Carro (opcional)</label>
+                <select name="producto" id="producto" class="form-select">
+                    <option value="">Sin carro</option>
+                    {% for p in carros %}
+                    <option value="{{ p.id }}" data-precio="{{ p.precio|floatformat:'0' }}" data-stock="{{ p.cantidad|floatformat:'0' }}">{{ p.nombre }} - $ {{ p.precio|floatformat:"0g" }} ({{ p.cantidad|floatformat:"0" }} disp.)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Cantidad de carros</label>
+                <input type="number" name="cantidad" id="cantidad" class="form-control" min="1" step="1" value="1">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Servicio (opcional)</label>
+                <select name="servicio" id="servicio" class="form-select">
+                    <option value="">Sin servicio</option>
+                    {% for s in servicios %}
+                    <option value="{{ s.id }}" data-precio="{{ s.precio|floatformat:'0' }}">{{ s.nombre }}{% if s.precio %} - desde $ {{ s.precio|floatformat:"0g" }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Valor del servicio</label>
+                <input type="number" name="valor_servicio" id="valor_servicio" class="form-control" min="0" step="1" value="0">
+                <div class="form-text">Se llena con el precio del servicio, pero puedes cambiarlo.</div>
+            </div>
+
+            <div class="alert alert-light border fs-5">Total: <strong class="text-danger">$ <span id="total">0</span></strong></div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-danger"><i class="fa fa-save"></i> Guardar venta</button>
+        </form>
+    </div>
+
+</div>
+
+{% include 'inc/footer.html' %}
+
+<script>
+    document.getElementById('cliente').value = "{{ d.cliente }}";
+    var selPro = document.getElementById('producto');
+    if (selPro) {
+        var selServ = document.getElementById('servicio');
+        var cant = document.getElementById('cantidad');
+        var valor = document.getElementById('valor_servicio');
+        selPro.value = "{{ d.producto }}";
+        selServ.value = "{{ d.servicio }}";
+        if ("{{ d.cantidad }}") { cant.value = "{{ d.cantidad }}"; }
+        if ("{{ d.valor_servicio }}") { valor.value = "{{ d.valor_servicio }}"; }
+
+        function calcular() {
+            var op = selPro.options[selPro.selectedIndex];
+            var precio = Number(op.dataset.precio || 0);
+            var n = Number(cant.value || 0);
+            if (op.dataset.stock) { cant.max = op.dataset.stock; }
+            var totalCarro = selPro.value ? precio * n : 0;
+            var totalServ = selServ.value ? Number(valor.value || 0) : 0;
+            document.getElementById('total').textContent = (totalCarro + totalServ).toLocaleString('es-CO');
+        }
+        selServ.addEventListener('change', function () {
+            var op = selServ.options[selServ.selectedIndex];
+            valor.value = op.dataset.precio || 0;
+            calcular();
+        });
+        selPro.addEventListener('change', calcular);
+        cant.addEventListener('input', calcular);
+        valor.addEventListener('input', calcular);
+        calcular();
+    }
+</script>

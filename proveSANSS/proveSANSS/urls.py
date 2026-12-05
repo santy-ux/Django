@@ -38,7 +38,18 @@ from proveSANSS.views import (
     Servmostrar,
     Servinsertar,
     Serveditar,
-    Serveliminar
+    Serveliminar,
+    solicitar,
+    Solimostrar,
+    Solicambiar,
+    Climostrar, 
+    Cliformulario, 
+    Clieliminar,Ventmostrar, 
+    Ventformulario, 
+    Venteliminar,
+    Usumostrar, 
+    Usuformulario, 
+    Usueliminar
 
 )
 urlpatterns = [
@@ -66,4 +77,19 @@ urlpatterns = [
     path('servicio/insertar', Servinsertar),
     path('servicio/editar/<str:idserv>', Serveditar),
     path('servicio/eliminar', Serveliminar),
+    path('solicitar', solicitar),
+    path('solicitud/mostrar', Solimostrar),
+    path('solicitud/cambiar', Solicambiar),
+    path('cliente/mostrar', Climostrar),
+    path('cliente/insertar', Cliformulario),
+    path('cliente/editar/<int:idcli>', Cliformulario),
+    path('cliente/eliminar', Clieliminar),
+    path('venta/mostrar', Ventmostrar),
+    path('venta/insertar', Ventformulario),
+    path('venta/editar/<int:idven>', Ventformulario),
+    path('venta/eliminar', Venteliminar),
+    path('usuario/mostrar', Usumostrar),
+    path('usuario/insertar', Usuformulario),
+    path('usuario/editar/<int:idusu>', Usuformulario),
+    path('usuario/eliminar', Usueliminar),
 ]

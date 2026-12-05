@@ -1,0 +1,62 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<div class="container py-4" style="max-width: 760px;">
+
+    <a href="/usuario/mostrar" class="btn btn-outline-dark btn-sm mb-3">← Volver a usuarios</a>
+    <h2 class="fw-bold mb-3">{% if obj %}Editar usuario{% else %}Nuevo usuario{% endif %}</h2>
+
+    {% if messages %}
+    {% for m in messages %}
+    <div
+        class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show">
+        {{ m }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="caja-blanca">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Usuario</label>
+                    <input type="text" name="username" class="form-control" minlength="4" maxlength="30" required
+                        value="{{ d.username }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="first_name" class="form-control" maxlength="60"
+                        value="{{ d.first_name }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Correo (opcional)</label>
+                <input type="email" name="email" class="form-control" maxlength="80" value="{{ d.email }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Rol</label>
+                <select name="rol" id="rol" class="form-select" required>
+                    <option value="admin">Administrador (todo, incluye usuarios)</option>
+                    <option value="vendedor">Vendedor (panel sin usuarios)</option>
+                    <option value="cliente">Cliente (solo el sitio público)</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Contraseña{% if obj %} (déjala vacía para no cambiarla){% endif %}</label>
+                <input type="password" name="password" class="form-control" minlength="6" {% if not obj %}required{% endif %}>
+            </div>
+
+            <button type="submit" class="btn btn-danger"><i class="fa fa-save"></i> Guardar usuario</button>
+        </form>
+    </div>
+
+</div>
+
+{% include 'inc/footer.html' %}
+
+<script>
+    document.getElementById('rol').value = "{{ d.rol }}" || "vendedor";
+</script>

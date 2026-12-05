@@ -7,7 +7,9 @@ from django.core.files.storage import FileSystemStorage
 from django.http import JsonResponse
 from django.db import connection
 from django.contrib import messages
-from proveSANSS.models import Producto, Proveedor,FotoProducto, Servicio
+from django.db.models import ProtectedError
+from django.db import transaction
+from proveSANSS.models import Producto, Proveedor,FotoProducto, Servicio, Solicitud, Cliente, Venta
 from functools import wraps
 
 def solo_admin(vista):
@@ -408,3 +410,267 @@ def Serveliminar(request):
         else:
             messages.error(request, 'No se encontró el servicio')
     return redirect('/servicio/mostrar')
+
+# Público: recibe el formulario de cotización / solicitud de servicio
+def solicitar(request):
+    if request.method == 'POST':
+        tipo = request.POST.get('tipo', '')
+        interes = request.POST.get('interes', '').strip()
+        nombre = request.POST.get('nombre', '').strip()
+        telefono = request.POST.get('telefono', '').strip()
+        email = request.POST.get('email', '').strip()
+        mensaje = request.POST.get('mensaje', '').strip()
+
+        if tipo not in ('carro', 'servicio'):
+            messages.error(request, 'Solicitud no válida.')
+        elif len(nombre) < 3:
+            messages.error(request, 'Escribe tu nombre completo.')
+        elif not telefono.isdigit() or not (7 <= len(telefono) <= 15):
+            messages.error(request, 'El teléfono debe tener solo números (entre 7 y 15 dígitos).')
+        else:
+            Solicitud.objects.create(tipo=tipo, interes=interes, nombre=nombre,
+                                     telefono=telefono, email=email, mensaje=mensaje)
+            messages.success(request, '¡Recibimos tu solicitud! Un asesor te contactará pronto.')
+    return redirect('/#contacto')
+
+
+# Admin: lista de solicitudes
+@solo_admin
+def Solimostrar(request):
+    solicitudes = Solicitud.objects.order_by('-fecha')
+    return render(request, 'solicitudes/mostrarsoli.html', {'solicitudes': solicitudes})
+
+
+# Admin: cambiar estado (Nueva / Atendida / Cerrada) o eliminar
+@solo_admin
+def Solicambiar(request):
+    if request.method == 'POST':
+        s = get_object_or_404(Solicitud, id=request.POST.get('idsoli'))
+        if request.POST.get('accion') == 'eliminar':
+            s.delete()
+            messages.success(request, 'Solicitud eliminada.')
+        else:
+            s.estado = request.POST.get('estado', 'Nueva')
+            s.save()
+            messages.success(request, 'Estado actualizado.')
+    return redirect('/solicitud/mostrar')
+
+@solo_admin
+def Climostrar(request):
+    clientes = Cliente.objects.order_by('nombre')
+    return render(request, 'cliente/mostrarcli.html', {'clientes': clientes})
+
+
+@solo_admin
+def Cliformulario(request, idcli=None):
+    obj = get_object_or_404(Cliente, id=idcli) if idcli else None
+    d = {}
+    if obj:
+        d = {'nombre': obj.nombre, 'documento': obj.documento, 'telefono': obj.telefono,
+             'email': obj.email, 'direccion': obj.direccion}
+
+    if request.method == 'POST':
+        campos = ('nombre', 'documento', 'telefono', 'email', 'direccion')
+        d = {k: request.POST.get(k, '').strip() for k in campos}
+        error = None
+        if len(d['nombre']) < 3:
+            error = 'El nombre debe tener al menos 3 caracteres.'
+        elif not d['documento'].isdigit() or not (5 <= len(d['documento']) <= 15):
+            error = 'El documento debe tener solo números (entre 5 y 15 dígitos).'
+        elif not d['telefono'].isdigit() or not (7 <= len(d['telefono']) <= 15):
+            error = 'El teléfono debe tener solo números (entre 7 y 15 dígitos).'
+        elif d['email'] and '@' not in d['email']:
+            error = 'El correo no es válido.'
+        elif Cliente.objects.filter(documento=d['documento']).exclude(id=obj.id if obj else None).exists():
+            error = 'Ya existe un cliente con ese documento.'
+
+        if error:
+            messages.error(request, error)
+        else:
+            if not obj:
+                obj = Cliente()
+            for k, v in d.items():
+                setattr(obj, k, v)
+            obj.save()
+            messages.success(request, 'Cliente guardado correctamente.')
+            return redirect('/cliente/mostrar')
+
+    return render(request, 'cliente/formcli.html', {'d': d, 'obj': obj})
+
+
+@solo_admin
+def Clieliminar(request):
+    if request.method == 'POST':
+        c = get_object_or_404(Cliente, id=request.POST.get('idcli'))
+        try:
+            c.delete()
+            messages.success(request, 'Cliente eliminado.')
+        except ProtectedError:
+            messages.error(request, 'No se puede eliminar: el cliente tiene ventas registradas.')
+    return redirect('/cliente/mostrar')
+
+@solo_admin
+def Ventformulario(request, idven=None):
+    obj = get_object_or_404(Venta, id=idven) if idven else None
+    clientes = Cliente.objects.order_by('nombre')
+    carros = Producto.objects.filter(cantidad__gt=0).order_by('nombre')
+    servicios = Servicio.objects.order_by('nombre')
+    d = {}
+    if obj:
+        d = {'cliente': str(obj.cliente_id)}
+
+    if request.method == 'POST':
+        idcli = request.POST.get('cliente', '')
+        idpro = request.POST.get('producto', '')
+        idserv = request.POST.get('servicio', '')
+        cant = request.POST.get('cantidad', '1').strip()
+        valor = request.POST.get('valor_servicio', '0').strip() or '0'
+        d = {'cliente': idcli, 'producto': idpro, 'servicio': idserv,
+             'cantidad': cant, 'valor_servicio': valor}
+
+        cliente = Cliente.objects.filter(id=idcli).first() if idcli.isdigit() else None
+        producto = Producto.objects.filter(id=idpro).first() if idpro.isdigit() else None
+        servicio = Servicio.objects.filter(id=idserv).first() if idserv.isdigit() else None
+        try:
+            valor_num = float(valor)
+        except ValueError:
+            valor_num = -1
+
+        if not cliente:
+            messages.error(request, 'Selecciona un cliente.')
+        elif obj:
+            obj.cliente = cliente
+            obj.save()
+            messages.success(request, 'Venta actualizada correctamente.')
+            return redirect('/venta/mostrar')
+        elif not producto and not servicio:
+            messages.error(request, 'Selecciona un carro, un servicio o ambos.')
+        elif producto and (not cant.isdigit() or int(cant) < 1):
+            messages.error(request, 'La cantidad debe ser un número mayor a 0.')
+        elif producto and int(cant) > producto.cantidad:
+            messages.error(request, 'Solo hay ' + str(int(producto.cantidad)) + ' unidad(es) disponibles.')
+        elif servicio and valor_num < 0:
+            messages.error(request, 'El valor del servicio no es válido.')
+        else:
+            n = int(cant) if producto else 0
+            total = 0
+            with transaction.atomic():
+                if producto:
+                    producto.cantidad = producto.cantidad - n
+                    producto.save(update_fields=['cantidad'])
+                    total = total + producto.precio * n
+                if servicio:
+                    total = total + valor_num
+                Venta.objects.create(cliente=cliente, producto=producto, servicio=servicio,
+                                     cantidad=n, valor_servicio=valor_num if servicio else 0,
+                                     total=total, vendedor=request.user.username)
+            messages.success(request, 'Venta registrada correctamente.')
+            return redirect('/venta/mostrar')
+
+    return render(request, 'venta/formven.html',
+                  {'d': d, 'obj': obj, 'clientes': clientes, 'carros': carros, 'servicios': servicios})
+
+
+@solo_admin
+def Venteliminar(request):
+    if request.method == 'POST':
+        v = get_object_or_404(Venta, id=request.POST.get('idven'))
+        with transaction.atomic():
+            if v.producto:
+                p = v.producto
+                p.cantidad = p.cantidad + v.cantidad
+                p.save(update_fields=['cantidad'])
+            v.delete()
+        messages.success(request, 'Venta eliminada y stock devuelto al inventario.')
+    return redirect('/venta/mostrar')
+
+@solo_admin
+def Ventmostrar(request):
+    ventas = Venta.objects.select_related('cliente', 'producto', 'servicio').order_by('-fecha')
+    total = sum(v.total for v in ventas)
+    return render(request, 'venta/mostrarven.html', {'ventas': ventas, 'total': total})
+
+def solo_super(vista):
+    @wraps(vista)
+    def interna(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('/User/login')
+        if not request.user.is_superuser:
+            messages.error(request, 'Solo el administrador puede gestionar usuarios.')
+            return redirect('/panel')
+        return vista(request, *args, **kwargs)
+    return interna
+
+
+def _rol(u):
+    if u.is_superuser:
+        return 'admin'
+    if u.is_staff:
+        return 'vendedor'
+    return 'cliente'
+
+
+@solo_super
+def Usumostrar(request):
+    usuarios = list(User.objects.order_by('username'))
+    for u in usuarios:
+        u.rol = _rol(u)
+    return render(request, 'usuario/mostrarusu.html', {'usuarios': usuarios})
+
+
+@solo_super
+def Usuformulario(request, idusu=None):
+    obj = get_object_or_404(User, id=idusu) if idusu else None
+    d = {}
+    if obj:
+        d = {'username': obj.username, 'first_name': obj.first_name, 'email': obj.email, 'rol': _rol(obj)}
+
+    if request.method == 'POST':
+        d = {k: request.POST.get(k, '').strip() for k in ('username', 'first_name', 'email', 'rol')}
+        clave = request.POST.get('password', '')
+        error = None
+        if len(d['username']) < 4 or ' ' in d['username']:
+            error = 'El usuario debe tener mínimo 4 caracteres y sin espacios.'
+        elif d['rol'] not in ('admin', 'vendedor', 'cliente'):
+            error = 'Selecciona un rol válido.'
+        elif d['email'] and '@' not in d['email']:
+            error = 'El correo no es válido.'
+        elif User.objects.filter(username=d['username']).exclude(id=obj.id if obj else None).exists():
+            error = 'Ese nombre de usuario ya existe.'
+        elif not obj and len(clave) < 6:
+            error = 'La contraseña debe tener mínimo 6 caracteres.'
+        elif obj and clave and len(clave) < 6:
+            error = 'La nueva contraseña debe tener mínimo 6 caracteres.'
+
+        if error:
+            messages.error(request, error)
+        else:
+            if obj:
+                u = obj
+            else:
+                u = User(username=d['username'])
+            u.username = d['username']
+            u.first_name = d['first_name']
+            u.email = d['email']
+            rol = 'admin' if u.id == request.user.id else d['rol']
+            u.is_superuser = (rol == 'admin')
+            u.is_staff = rol in ('admin', 'vendedor')
+            if clave:
+                u.set_password(clave)
+            u.save()
+            messages.success(request, 'Usuario guardado correctamente.')
+            return redirect('/usuario/mostrar')
+
+    return render(request, 'usuario/formusu.html', {'d': d, 'obj': obj})
+
+
+@solo_super
+def Usueliminar(request):
+    if request.method == 'POST':
+        u = get_object_or_404(User, id=request.POST.get('idusu'))
+        if u.id == request.user.id:
+            messages.error(request, 'No puedes eliminar tu propio usuario.')
+        else:
+            u.delete()
+            messages.success(request, 'Usuario eliminado.')
+    return redirect('/usuario/mostrar')

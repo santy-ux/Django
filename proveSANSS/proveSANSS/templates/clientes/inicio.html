@@ -5,8 +5,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Toyota Medellín</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
 
-    <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
     <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
     <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/bootstrap-icons.css' %}">
@@ -97,7 +98,9 @@
                             {% if s.precio %}
                             <p class="fw-bold text-danger mb-3">Desde $ {{ s.precio|floatformat:"0g" }}</p>
                             {% endif %}
-                            <a href="#contacto" class="btn btn-outline-danger mt-auto">Solicitar servicio</a>
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                                data-bs-target="#modalSolicitud" data-tipo="servicio"
+                                data-interes="{{ s.nombre }}">Solicitar servicio</button>
                         </div>
                     </div>
                 </div>
@@ -107,6 +110,7 @@
             </div>
         </div>
     </section>
+
     <!-- PRODUCTOS (dinámicos desde la base de datos) -->
     <section id="productos" class="seccion bg-light">
         <div class="container">
@@ -196,8 +200,9 @@
                                                 </tr>
                                             </table>
                                             <p>{{ p.descripcion }}</p>
-                                            <a href="#contacto" class="btn btn-danger w-100 mb-2"
-                                                data-bs-dismiss="modal">Cotizar este carro</a>
+                                            <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                                                data-bs-target="#modalSolicitud" data-tipo="carro"
+                                                data-interes="{{ p.nombre }}">Cotizar este carro</button>
                                             <a href="/carro/{{ p.id }}" class="btn btn-outline-dark w-100">Ver página
                                                 completa</a>
                                         </div>
@@ -218,29 +223,109 @@
     </section>
 
     <!-- CONTACTO -->
-    <section id="contacto" class="seccion">
-        <div class="container text-center">
-            <h2 class="fw-bold mb-4">Contáctenos</h2>
-            <div class="row g-4">
-                <div class="col-md-4"><i class="fa fa-map-marker fa-2x text-danger"></i>
-                    <p class="mt-2">Medellín, Antioquia</p>
+   
+    <div class="modal fade" id="modalSolicitud" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" action="/solicitar" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="tipo" id="sol-tipo">
+                <input type="hidden" name="interes" id="sol-interes">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="sol-titulo"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="col-md-4"><i class="fa fa-phone fa-2x text-danger"></i>
-                    <p class="mt-2">(604) 000 0000</p>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre completo</label>
+                        <input type="text" name="nombre" class="form-control" minlength="3" maxlength="80" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Teléfono</label>
+                        <input type="tel" name="telefono" class="form-control" pattern="[0-9]{7,15}"
+                            title="Solo números, entre 7 y 15 dígitos" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo (opcional)</label>
+                        <input type="email" name="email" class="form-control" maxlength="80">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mensaje (opcional)</label>
+                        <textarea name="mensaje" class="form-control" rows="3" maxlength="300"></textarea>
+                    </div>
                 </div>
-                <div class="col-md-4"><i class="fa fa-envelope fa-2x text-danger"></i>
-                    <p class="mt-2">ventas@toyotamedellin.com</p>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Enviar solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('modalSolicitud').addEventListener('show.bs.modal', function (e) {
+            var d = e.relatedTarget.dataset;
+            document.getElementById('sol-tipo').value = d.tipo;
+            document.getElementById('sol-interes').value = d.interes;
+            document.getElementById('sol-titulo').textContent =
+                (d.tipo === 'carro' ? 'Cotizar: ' : 'Solicitar: ') + d.interes;
+        });
+    </script>
+   <footer class="footer-toyota">
+    <div class="container">
+        <div class="row g-4">
+
+            <div class="col-lg-4 col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <img src="{% static 'img/logo.svg' %}" height="40" alt="Logo Toyota Medellín">
+                    <span class="footer-marca">TOYOTA MEDELLÍN</span>
+                </div>
+                <p class="footer-texto">Tu concesionario de confianza en Medellín. Carros, financiación y servicio con respaldo en cada kilómetro.</p>
+                <div class="footer-redes">
+                    <a href="#" title="Facebook"><i class="fa fa-facebook"></i></a>
+                    <a href="#" title="Instagram"><i class="fa fa-instagram"></i></a>
+                    <a href="#" title="WhatsApp"><i class="fa fa-whatsapp"></i></a>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <footer class="footer-toyota text-center">
-        <div class="container">
-            <p class="mb-1 fw-bold">TOYOTA MEDELLÍN</p>
-        </div>
-    </footer>
+            <div class="col-lg-2 col-md-6 col-6">
+                <h6 class="footer-titulo">Enlaces</h6>
+                <ul class="footer-lista">
+                    <li><a href="#inicio">Home</a></li>
+                    <li><a href="#servicios">Servicios</a></li>
+                    <li><a href="#productos">Productos</a></li>
+                    <li><a href="#contacto">Contáctenos</a></li>
+                    <li><a href="/User/login">Ingresar</a></li>
+                </ul>
+            </div>
 
+            <div class="col-lg-3 col-md-6 col-6">
+                <h6 class="footer-titulo">Servicios</h6>
+                <ul class="footer-lista">
+                    {% for s in servicios %}
+                    <li><a href="#servicios">{{ s.nombre }}</a></li>
+                    {% empty %}
+                    <li>Pronto más información</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <h6 class="footer-titulo">Contacto</h6>
+                <ul class="footer-lista">
+                    <li><i class="fa fa-map-marker"></i> Medellín, Antioquia</li>
+                    <li><i class="fa fa-phone"></i> (604) 000 0000</li>
+                    <li><i class="fa fa-envelope"></i> ventas@toyotamedellin.com</li>
+                    <li><i class="fa fa-clock-o"></i> Lun a Vie: 8:00 am - 6:00 pm</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+    <div class="footer-fin">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>© {% now "Y" %} Toyota Medellín. Todos los derechos reservados.</span>
+        </div>
+    </div>
+</footer>
     <script src="{% static 'js/bootstrap.bundle.js' %}"></script>
 </body>
 
